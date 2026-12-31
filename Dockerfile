@@ -26,10 +26,18 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
+# Install baseline libraries required by Playwright's bundled Node driver on slim images
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    libatomic1 \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install Python dependencies and Playwright Chromium with system libraries
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
-    && playwright install --with-deps chromium
+    && python -m playwright install --with-deps chromium \
+    && rm -rf /var/lib/apt/lists/*
 
 # Create persistent data directories
 RUN mkdir -p /data/garmin_tokens /data/withings_profile /data/imports
