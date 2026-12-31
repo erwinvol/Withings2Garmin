@@ -1,12 +1,9 @@
 services:
   withings2garmin:
-    build: .
-    image: withings2garmin:latest
+    image: ghcr.io/erwinvol/withings2garmin:latest
     container_name: withings2garmin
     restart: unless-stopped
     shm_size: "1gb"
-    env_file:
-      - .env
     environment:
       # Data source mode: both (Playwright web pull + CSV/ZIP folder), browser, or csv
       - WITHINGS_SOURCE_MODE=${WITHINGS_SOURCE_MODE:-both}
@@ -19,21 +16,25 @@ services:
       - WITHINGS_CSV_UNIT=${WITHINGS_CSV_UNIT:-auto}
       - ARCHIVE_IMPORTED_FILES=true
 
+      # Garmin Connect Credentials (optional once /data/garmin_tokens/garmin_tokens.json exists)
+      - GARMIN_USERNAME=${GARMIN_USERNAME:-}
+      - GARMIN_PASSWORD=${GARMIN_PASSWORD:-}
+
       # Storage directories inside container
       - DATA_DIR=/data
       - GARMIN_TOKEN_DIR=/data/garmin_tokens
 
-      # Built-in Cron Schedule (5-field cron in local TZ, e.g. "0 8,20 * * *" = 8am & 8pm daily)
+      # Built-in Cron Schedule (5-field cron in local TZ, e.g. "0 10 * * *" = 10am daily)
       # Leave SYNC_CRON empty to fall back to SYNC_INTERVAL_MINUTES
-      - SYNC_CRON=${SYNC_CRON:-0 8,20 * * *}
+      - SYNC_CRON=${SYNC_CRON:-0 10 * * *}
       - SYNC_ON_STARTUP=${SYNC_ON_STARTUP:-true}
       - SYNC_INTERVAL_MINUTES=${SYNC_INTERVAL_MINUTES:-60}
       - SYNC_LOOKBACK_DAYS=${SYNC_LOOKBACK_DAYS:-30}
       - CHECK_DUPLICATES=true
       - DUPLICATE_THRESHOLD_MINUTES=10
 
-      # Timezone & Logging
-      - TZ=${TZ:-}
+      # Timezone & Logging (e.g. TZ=America/New_York)
+      - TZ=${TZ:-America/New_York}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
     volumes:
       - ./data:/data
