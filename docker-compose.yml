@@ -6,19 +6,19 @@ services:
     shm_size: "1gb"
     environment:
       # Data source mode: both (Playwright web pull + CSV/ZIP folder), browser, or csv
-      - WITHINGS_SOURCE_MODE=${WITHINGS_SOURCE_MODE:-both}
+      - WITHINGS_SOURCE_MODE=both
       - WITHINGS_URL=https://healthmate.withings.com/
       - WITHINGS_PROFILE_DIR=/data/withings_profile
       - BROWSER_HEADLESS=true
 
       # CSV / ZIP fallback settings
       - IMPORT_DIR=/data/imports
-      - WITHINGS_CSV_UNIT=${WITHINGS_CSV_UNIT:-auto}
+      - WITHINGS_CSV_UNIT=auto
       - ARCHIVE_IMPORTED_FILES=true
 
       # Garmin Connect Credentials (optional once /data/garmin_tokens/garmin_tokens.json exists)
-      - GARMIN_USERNAME=${GARMIN_USERNAME:-}
-      - GARMIN_PASSWORD=${GARMIN_PASSWORD:-}
+      - GARMIN_USERNAME=your_garmin_email@example.com
+      - GARMIN_PASSWORD=your_garmin_password
 
       # Storage directories inside container
       - DATA_DIR=/data
@@ -26,17 +26,20 @@ services:
 
       # Built-in Cron Schedule (5-field cron in local TZ, e.g. "0 10 * * *" = 10am daily)
       # Leave SYNC_CRON empty to fall back to SYNC_INTERVAL_MINUTES
-      - SYNC_CRON=${SYNC_CRON:-0 10 * * *}
-      - SYNC_ON_STARTUP=${SYNC_ON_STARTUP:-true}
-      - SYNC_INTERVAL_MINUTES=${SYNC_INTERVAL_MINUTES:-60}
-      - SYNC_LOOKBACK_DAYS=${SYNC_LOOKBACK_DAYS:-30}
+      - SYNC_CRON=0 10 * * *
+      - SYNC_ON_STARTUP=true
+      - SYNC_INTERVAL_MINUTES=60
+      - SYNC_LOOKBACK_DAYS=30
       - CHECK_DUPLICATES=true
       - DUPLICATE_THRESHOLD_MINUTES=10
 
-      # Timezone & Logging (e.g. TZ=America/New_York)
-      - TZ=${TZ:-America/New_York}
-      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      # Timezone & Logging
+      - TZ=America/New_York
+      - LOG_LEVEL=INFO
     volumes:
-      - ./data:/data
+      - withings2garmin_data:/data
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
+
+volumes:
+  withings2garmin_data:
