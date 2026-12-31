@@ -1,0 +1,21 @@
+# Data directories and secrets
+.env
+.env.*
+!.env.example
+data/
+garmin_tokens.json
+*tokens*.json
+*.db
+*.sqlite
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
